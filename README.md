@@ -1,80 +1,34 @@
-# Federated Learning for Breast Cancer Diagnosis
+# Federated learning for breast cancer diagnosis
 
-This repository evaluates **federated learning (FL)** methods for privacy-preserving breast cancer diagnosis under realistic **non-IID clinical settings**. The study compares **FedAvg** and **FedProx** across multiple model architectures with and without **differential privacy (DP)**.
+Can several hospitals build a useful model without sharing patient data? We tested this on simulated hospitals with a public dataset.
 
----
+Graduate course project (ELEC 509), Rice University, fall 2025. Patience Chimboza, Latthika Selvamurugan and Abhirami Kathirvel.
 
-## Repository Structure
-,,,
-CNN.ipynb # 1D CNN federated experiments
-MLP.ipynb # Multilayer Perceptron experiments
-Random_Forest.ipynb # Random Forest baseline and FL experiments
-TABNET.ipynb # TabNet federated learning experiments
-FL_.ipynb # Shared FL utilities and configuration
-,,,
+> Corrected on 30 December 2026. The earlier README described FedAvg, FedProx and differential privacy. The main experiments did not implement them in the standard way. See "What the main experiments did".
 
----
+## Data
 
-##  Models
+Breast Cancer Wisconsin (Diagnostic): 569 patients, 30 measurements each, 114 held out for testing. We split the training data across 10 simulated hospitals of different sizes.
 
-- Random Forest (RF)
-- Multilayer Perceptron (MLP)
-- 1D Convolutional Neural Network (CNN)
-- TabNet
+## Results
 
-Each model is evaluated under:
-- Centralized training
-- FedAvg
-- FedAvg + Differential Privacy
-- FedProx
-- FedProx + Differential Privacy
+Average accuracy on the test set, over 50 runs:
 
----
+| Model | All data in one place | Kept separate |
+| --- | --- | --- |
+| Multilayer perceptron | 98.0% | **95.2%** |
+| 1D CNN | 97.0% | 92.0% |
 
-##  Dataset
+## What the main experiments did
 
-- Breast Cancer Wisconsin Diagnostic (WDBC)
-- 569 samples, 30 features
-- Binary classification (Benign / Malignant)
+- Each simulated hospital trained its own model once. We then averaged the **predictions**. There were no repeated rounds and no averaging of model weights, so this is not standard FedAvg.
+- The runs labeled "FedProx" do not include its proximal term.
+- The runs labeled "differential privacy" add random noise to the averaged predictions. There is no gradient clipping and no privacy budget, so they give **no formal privacy guarantee**.
+- The scaler was fitted on all the data before the split, so the test scores may be slightly high.
 
-Data is split into **10 fixed federated clients** with unequal sizes and class distributions.
+`FL_.ipynb` has a small prototype with three simulated hospitals that does average weights over repeated rounds and does use a proximal term. FedAvg and FedProx both reached 93.9% after 20 rounds, in single runs.
 
----
+## Files
 
-## Experimental Setup
-
-- Non-IID client partitioning
-- Distribution shift via Gaussian noise
-- Client drift via feature perturbations
-- Differential privacy using gradient clipping and Gaussian noise
-- 50 trials per experiment with a shared global test set
-
----
-
-## Evaluation
-
-Metrics:
-- Accuracy
-- Macro Precision
-- Macro Recall
-- Macro F1-score
-
-Statistical validation:
-- Paired t-tests
-- Wilcoxon signed-rank tests
-- Friedman tests
-
----
-
-##  Key Results
-
-- CNN models show the highest robustness under FL and DP
-- FedProx improves stability under client drift
-- Differential privacy causes modest degradation for neural models and larger impact for TabNet
-
----
-
-## Usage
-
-Open any model notebook and run all cells:
-
+- `MLP.ipynb`, `CNN.ipynb`, `Random_Forest.ipynb`, `TABNET.ipynb`: main experiments
+- `FL_.ipynb`: small prototype with repeated rounds
